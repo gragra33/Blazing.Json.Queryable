@@ -1098,6 +1098,11 @@ Also, if you find this library useful and you're feeling really generous, please
 
 ## History
 
+### V1.3.0 - 29 November, 2026
+
+- **Release Workflow**: packages are now published to NuGet.org with Trusted Publishing (OIDC) instead of a long-lived API key
+- No library API changes
+
 ### V1.2.0 - 28 November, 2026
 
 - **.NET 11 Support**: the library, tests, samples and benchmarks now multi-target `net10.0` and `net11.0`
