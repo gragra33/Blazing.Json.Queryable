@@ -58,6 +58,7 @@
   - [Give a ⭐](#give-a)
   - [Support](#support)
   - [History](#history)
+    - [V1.2.0 - 28 November, 2026](#v1.2.0-28-november-2026)
     - [V1.1.1 - 12 January, 2026](#v1.1.1-12-january-2026)
     - [V1.1.0 - 12 January, 2026](#v1.1.0-12-january-2026)
     - [V1.0.0 - 11 January, 2026](#v1.0.0-11-january-2026)
@@ -1096,6 +1097,12 @@ Also, if you find this library useful and you're feeling really generous, please
 - **Discussions**: Ask questions on [GitHub Discussions](https://github.com/gragra33/Blazing.Json.Queryable/discussions)
 
 ## History
+
+### V1.2.0 - 28 November, 2026
+
+- **.NET 11 Support**: the library, tests, samples and benchmarks now multi-target `net10.0` and `net11.0`
+- **Dependency Updates**: Microsoft.SourceLink.GitHub 11.0.100, BenchmarkDotNet 0.15.8 and updated test tooling (xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, Shouldly, coverlet)
+- **CI**: build and release workflows install the .NET 11 SDK and test both target frameworks
 
 ### V1.1.1 - 12 January, 2026
 

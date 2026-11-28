@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Library</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -10,7 +10,7 @@
     
     <!-- NuGet Package Metadata -->
     <PackageId>Blazing.Json.Queryable</PackageId>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <Authors>Graeme Grant</Authors>
     <Company>Graeme Grant</Company>
     <Copyright>Copyright (c) 2026 Graeme Grant. All rights reserved.</Copyright>
@@ -22,6 +22,10 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageReleaseNotes>
+		V1.2.0 - 28 November, 2026 - .NET 11 Support
+		- Multi-targets net10.0 and net11.0
+		- Updated package dependencies
+
 		V1.1.1 - 12 January, 2026 - Streaming Restoration for Simple Wildcard Paths
 		- Restored true streaming for simple wildcard-only JSONPath expressions
 

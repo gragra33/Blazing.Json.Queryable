@@ -49,6 +49,7 @@ jobs:
               with:
                   dotnet-version: |
                       10.0.x
+                      11.0.x
 
             - name: Restore
               run: dotnet restore Blazing.Json.Queryable.slnx
@@ -61,7 +62,7 @@ jobs:
                   dotnet test tests/Blazing.Json.Queryable.Tests/Blazing.Json.Queryable.Tests.csproj \
                     --no-build --no-restore \
                     --configuration Release \
-                    --logger "trx;LogFileName=test-results.trx"
+                    --logger "trx;LogFilePrefix=test-results"
 
             - name: Upload test results
               uses: actions/upload-artifact@v7
