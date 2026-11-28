@@ -15,6 +15,7 @@ jobs:
         runs-on: ubuntu-latest
         permissions:
             contents: write
+            id-token: write # OIDC token for NuGet trusted publishing
         steps:
             - uses: actions/checkout@v5
               with:
@@ -58,20 +59,58 @@ jobs:
                     echo "exists=false" >> $GITHUB_OUTPUT
                   fi
 
-            - name: Fail if this version was already released
-              if: steps.tag_check.outputs.exists == 'true'
+            # Publishing is decided by what is on NuGet, not by the tag, so a run whose push
+            # failed after the tag was created can be re-run and still publish.
+            - name: Check if this version is already on NuGet
+              id: nuget_check
               run: |
-                  echo "::error::Release tag ${{ steps.version.outputs.tag }} already exists. Bump the project version before pushing to master."
+                  VERSION="${{ steps.version.outputs.version }}"
+                  if curl -sf "https://api.nuget.org/v3-flatcontainer/blazing.json.queryable/index.json" | grep -q "\"${VERSION,,}\""; then
+                    echo "published=true" >> $GITHUB_OUTPUT
+                  else
+                    echo "published=false" >> $GITHUB_OUTPUT
+                  fi
+
+            - name: Fail if this version was already published
+              if: steps.nuget_check.outputs.published == 'true'
+              run: |
+                  echo "::error::Version ${{ steps.version.outputs.version }} is already on NuGet. Bump the project version before pushing to master."
                   exit 1
 
             - name: Pack NuGet package
-              if: steps.tag_check.outputs.exists == 'false'
+              if: steps.nuget_check.outputs.published == 'false'
               run: |
                   dotnet pack src/Blazing.Json.Queryable/Blazing.Json.Queryable.csproj \
                     --no-build --no-restore --configuration Release --output ./artifacts
 
+            - name: NuGet login (OIDC trusted publishing)
+              if: steps.nuget_check.outputs.published == 'false'
+              uses: NuGet/login@v1
+              id: login
+              with:
+                  user: ${{ secrets.NUGET_USER }}
+
+            # Push to NuGet.org before creating the GitHub Release, so a failed push leaves no tag behind.
+            - name: Push Blazing.Json.Queryable to NuGet.org
+              if: steps.nuget_check.outputs.published == 'false'
+              run: |
+                  dotnet nuget push \
+                    "./artifacts/Blazing.Json.Queryable.${{ steps.version.outputs.version }}.nupkg" \
+                    --api-key ${{ steps.login.outputs.NUGET_API_KEY }} \
+                    --source https://api.nuget.org/v3/index.json \
+                    --skip-duplicate
+
+            - name: Push Blazing.Json.Queryable symbols to NuGet.org
+              if: steps.nuget_check.outputs.published == 'false'
+              run: |
+                  dotnet nuget push \
+                    "./artifacts/Blazing.Json.Queryable.${{ steps.version.outputs.version }}.snupkg" \
+                    --api-key ${{ steps.login.outputs.NUGET_API_KEY }} \
+                    --source https://api.nuget.org/v3/index.json \
+                    --skip-duplicate
+
             - name: Create GitHub Release
-              if: steps.tag_check.outputs.exists == 'false'
+              if: steps.nuget_check.outputs.published == 'false' && steps.tag_check.outputs.exists == 'false'
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
@@ -80,21 +119,3 @@ jobs:
                     --generate-notes \
                     ./artifacts/Blazing.Json.Queryable.${{ steps.version.outputs.version }}.nupkg \
                     ./artifacts/Blazing.Json.Queryable.${{ steps.version.outputs.version }}.snupkg
-
-            - name: Push Blazing.Json.Queryable to NuGet.org
-              if: steps.tag_check.outputs.exists == 'false'
-              run: |
-                  dotnet nuget push \
-                    "./artifacts/Blazing.Json.Queryable.${{ steps.version.outputs.version }}.nupkg" \
-                    --api-key ${{ secrets.NUGET_API_KEY }} \
-                    --source https://api.nuget.org/v3/index.json \
-                    --skip-duplicate
-
-            - name: Push Blazing.Json.Queryable symbols to NuGet.org
-              if: steps.tag_check.outputs.exists == 'false'
-              run: |
-                  dotnet nuget push \
-                    "./artifacts/Blazing.Json.Queryable.${{ steps.version.outputs.version }}.snupkg" \
-                    --api-key ${{ secrets.NUGET_API_KEY }} \
-                    --source https://api.nuget.org/v3/index.json \
-                    --skip-duplicate
