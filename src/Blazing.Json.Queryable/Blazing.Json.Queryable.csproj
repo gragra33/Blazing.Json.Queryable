@@ -10,7 +10,7 @@
     
     <!-- NuGet Package Metadata -->
     <PackageId>Blazing.Json.Queryable</PackageId>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Authors>Graeme Grant</Authors>
     <Company>Graeme Grant</Company>
     <Copyright>Copyright (c) 2026 Graeme Grant. All rights reserved.</Copyright>
@@ -22,6 +22,10 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageReleaseNotes>
+		V1.3.0 - 29 November, 2026 - Release Workflow
+		- Packages are now published with NuGet Trusted Publishing
+		- No library API changes
+
 		V1.2.0 - 28 November, 2026 - .NET 11 Support
 		- Multi-targets net10.0 and net11.0
 		- Updated package dependencies
